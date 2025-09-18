@@ -1,0 +1,6 @@
+@backendForUrlSite_HostAddress = http://localhost:5158
+
+GET {{backendForUrlSite_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
