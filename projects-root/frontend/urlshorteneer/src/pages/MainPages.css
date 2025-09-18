@@ -87,7 +87,7 @@
 }
 
 .add-url-form input:focus {
-  border-bottom: 2px solid #81abff;
+  border-bottom: 1px solid #81abff;
 }
 
 .add-url-form button {
@@ -130,7 +130,8 @@
   box-shadow: 0px 2px 12px rgba(0,0,0,0.08);
 }
 
-#urlsTable th, #urlsTable td {
+#urlsTable th,
+#urlsTable td {
   padding: 12px 15px;
   text-align: left;
   border-bottom: 1px solid #e5e8f0;
@@ -217,8 +218,8 @@
 }
 
 button.loading {
-    background-color: #a0a0a0; 
-    cursor: not-allowed;        
-    pointer-events: none;       
-    color: #f0f0f0;              
+  background-color: #a0a0a0;
+  cursor: not-allowed;
+  pointer-events: none;
+  color: #f0f0f0;
 }

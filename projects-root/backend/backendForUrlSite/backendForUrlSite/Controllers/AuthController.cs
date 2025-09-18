@@ -1,5 +1,6 @@
 ﻿using backendForUrlSite.Data;
 using backendForUrlSite.Models.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -55,6 +56,17 @@ public class AuthController : ControllerBase
         var token = GenerateJwtToken(user);
 
         return Ok(new { user.Id, user.Email, user.IsAdmin, Token = token });
+    }
+
+    [HttpPost("guest-token")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetGuestToken()
+    {
+        var guestUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == "guest@guest.com");
+        if (guestUser == null) return NotFound("Guest user not found");
+
+        var token = GenerateJwtToken(guestUser);
+        return Ok(new { Token = token });
     }
 
     private string HashPassword(string password)

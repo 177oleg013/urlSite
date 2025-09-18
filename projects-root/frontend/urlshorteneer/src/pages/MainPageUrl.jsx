@@ -10,32 +10,62 @@ function MainPageUrl() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
 
-  const user = JSON.parse(localStorage.getItem("user"));
-  const token = user?.token;
+  let isGuest;
+
+  // Функція для отримання токена (звичайного користувача або гостя)
+  const getToken = async () => {
+    if (isGuest) {
+      try {
+        const guestRes = await fetch("http://localhost:5158/api/Auth/guest-token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (!guestRes.ok) throw new Error("Не вдалося отримати токен гостя");
+        const guestData = await guestRes.json();
+        return guestData.Token;
+      } catch (err) {
+        console.error(err);
+        setError("Не вдалося отримати токен гостя");
+        return null;
+      }
+    } else {
+      const user = JSON.parse(localStorage.getItem("user"));
+      return user?.token || null;
+    }
+  };
 
   // Завантаження URL з сервера
   const fetchUrls = async () => {
-    if (!token) return;
     setFetching(true);
+    setError("");
+
     try {
-      const res = await fetch("http://localhost:5158/api/ShortUrls", {
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-      });
+      isGuest = localStorage.getItem("guest") === "true";
+      const token = await getToken();
+      if (!token) throw new Error("Token not available");
+
+      const res = await fetch(
+        `http://localhost:5158/api/ShortUrls?isGuest=${isGuest}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+        }
+      );
 
       if (!res.ok) throw new Error("Failed to load URLs");
-      const data = await res.json();
 
-      setUrls(data.map(u => ({
-        id: u.id,
-        original: u.original,
-        short: u.short,
-        createdBy: u.createdBy,
-        createdDate: u.createdDate
-      })));
-      setError("");
+      const data = await res.json();
+      setUrls(
+        data.map((u) => ({
+          id: u.id,
+          original: u.original,
+          short: u.short,
+          createdBy: u.createdBy,
+          createdDate: u.createdDate,
+        }))
+      );
     } catch (err) {
       console.error(err);
       setError("Не вдалося завантажити посилання");
@@ -50,9 +80,15 @@ function MainPageUrl() {
 
   // Додавання нового URL
   const handleAdd = async () => {
-    if (!newUrl.trim() || !token) return;
+    if (!newUrl.trim()) return;
+    if (isGuest) {
+      alert("Guest users cannot add records!");
+      return;
+    }
 
-    // Перевірка валідності URL
+    let token = await getToken();
+    if (!token) return;
+
     try {
       new URL(newUrl.trim());
     } catch {
@@ -68,9 +104,9 @@ function MainPageUrl() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
+          "Authorization": `Bearer ${token}`,
         },
-        body: JSON.stringify({ originalUrl: newUrl.trim() })
+        body: JSON.stringify({ originalUrl: newUrl.trim() }),
       });
 
       if (!res.ok) {
@@ -80,14 +116,16 @@ function MainPageUrl() {
       }
 
       const createdUrl = await res.json();
-
-      setUrls([...urls, {
-        id: createdUrl.id,
-        original: createdUrl.original,
-        short: createdUrl.short,
-        createdBy: createdUrl.createdBy,
-        createdDate: createdUrl.createdDate
-      }]);
+      setUrls([
+        ...urls,
+        {
+          id: createdUrl.id,
+          original: createdUrl.original,
+          short: createdUrl.short,
+          createdBy: createdUrl.createdBy,
+          createdDate: createdUrl.createdDate,
+        },
+      ]);
 
       setNewUrl("");
     } catch (err) {
@@ -100,16 +138,22 @@ function MainPageUrl() {
 
   // Видалення URL
   const handleDelete = async (id) => {
+    if (isGuest) {
+      alert("Guest users cannot delete records!");
+      return;
+    }
+
+    const token = await getToken();
     if (!token) return;
 
     try {
       const res = await fetch(`http://localhost:5158/api/ShortUrls/${id}`, {
         method: "DELETE",
-        headers: { "Authorization": `Bearer ${token}` }
+        headers: { "Authorization": `Bearer ${token}` },
       });
 
       if (res.ok) {
-        setUrls(urls.filter(u => u.id !== id));
+        setUrls(urls.filter((u) => u.id !== id));
         if (selectedUrl?.id === id) setSelectedUrl(null);
       } else {
         const err = await res.text();
@@ -121,13 +165,21 @@ function MainPageUrl() {
     }
   };
 
+  const sortedUrls = [...urls].sort(
+    (a, b) => new Date(b.createdDate) - new Date(a.createdDate)
+  );
+
   return (
     <div className="main-container">
       <header className="main-header">
         <h1 className="app-title">URL Shortener</h1>
         <nav className="nav-links">
-          <Link to="/about" className="nav-link">About</Link>
-          <Link to="/login" className="nav-link logout">Logout</Link>
+          <Link to="/about" className="nav-link">
+            About
+          </Link>
+          <Link to="/login" className="nav-link logout">
+            Logout
+          </Link>
         </nav>
       </header>
 
@@ -140,11 +192,7 @@ function MainPageUrl() {
             value={newUrl}
             onChange={(e) => setNewUrl(e.target.value)}
           />
-          <button
-            onClick={handleAdd}
-            className={loading ? "loading" : ""}
-            disabled={loading}
-          >
+          <button onClick={handleAdd} className={loading ? "loading" : ""} disabled={loading}>
             {loading ? "Processing..." : "Shorten"}
           </button>
         </div>
@@ -167,15 +215,19 @@ function MainPageUrl() {
               </tr>
             </thead>
             <tbody>
-              {urls.map((u) => (
+              {sortedUrls.map((u) => (
                 <tr key={u.id}>
                   <td>{u.original}</td>
                   <td className="short-url">{u.short}</td>
                   <td>{u.createdBy}</td>
                   <td>{u.createdDate}</td>
                   <td>
-                    <button onClick={() => setSelectedUrl(u)} className="view-btn">View</button>
-                    <button onClick={() => handleDelete(u.id)} className="delete-btn">Delete</button>
+                    <button onClick={() => setSelectedUrl(u)} className="view-btn">
+                      View
+                    </button>
+                    <button onClick={() => handleDelete(u.id)} className="delete-btn">
+                      Delete
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -188,10 +240,18 @@ function MainPageUrl() {
         <div className="modalOverlay" onClick={() => setSelectedUrl(null)}>
           <div className="modalBox" onClick={(e) => e.stopPropagation()}>
             <h3>URL Info</h3>
-            <p><b>Original:</b> {selectedUrl.original}</p>
-            <p><b>Short:</b> {selectedUrl.short}</p>
-            <p><b>Created By:</b> {selectedUrl.createdBy}</p>
-            <p><b>Created Date:</b> {selectedUrl.createdDate}</p>
+            <p>
+              <b>Original:</b> {selectedUrl.original}
+            </p>
+            <p>
+              <b>Short:</b> {selectedUrl.short}
+            </p>
+            <p>
+              <b>Created By:</b> {selectedUrl.createdBy}
+            </p>
+            <p>
+              <b>Created Date:</b> {selectedUrl.createdDate}
+            </p>
             <div className="modal-footer">
               <button onClick={() => setSelectedUrl(null)}>Close</button>
             </div>

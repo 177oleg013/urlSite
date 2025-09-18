@@ -1,17 +1,16 @@
 import React, { useState } from "react";
-import { Link } from 'react-router-dom';
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
   const nav = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setLoading(true);
 
     try {
@@ -23,18 +22,32 @@ function Login() {
 
       if (!res.ok) {
         alert("Email or password is incorrect!");
-        setLoading(false); 
+        setLoading(false);
         return;
       }
 
       const data = await res.json();
-      localStorage.setItem("user", JSON.stringify(data));
+      localStorage.setItem("user", JSON.stringify({ ...data, isGuest: false }));
+      localStorage.setItem("guest", "false");
       nav("/mainpageurl");
     } catch (err) {
       alert("Something went wrong. Please try again.");
       console.error(err);
-      setLoading(false); 
+      setLoading(false);
     }
+  };
+
+  const handleGuest = () => {
+    const guestUser = {
+      id: 0,
+      email: "guest@example.com",
+      isAdmin: false,
+      isGuest: true,
+      token: "guest-token"
+    };
+    localStorage.setItem("user", JSON.stringify(guestUser));
+    localStorage.setItem("guest", "true");
+    nav("/mainpageurl");
   };
 
   return (
@@ -50,6 +63,7 @@ function Login() {
             required
           />
         </div>
+
         <div>
           <label>Password:</label><br />
           <input
@@ -59,10 +73,25 @@ function Login() {
             required
           />
         </div>
-        <button type="submit" className={loading ? "loading" : ""} style={{ marginTop: "10px" }} disabled={loading}>
+
+        <button
+          type="submit"
+          className={loading ? "loading" : ""}
+          style={{ marginTop: "10px" }}
+          disabled={loading}
+        >
           {loading ? "Processing..." : "Login"}
         </button>
+
+        <button
+          type="button"
+          onClick={handleGuest}
+          className="guest-btn"
+        >
+          Enter without an account
+        </button>
       </form>
+
       <p id="loginLinkP">
         Don't have an account? <Link to="/register">Register</Link>
       </p>

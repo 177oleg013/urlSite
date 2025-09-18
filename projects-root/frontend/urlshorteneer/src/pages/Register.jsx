@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Link } from 'react-router-dom';
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Register.css";
 
 function Register() {
@@ -8,8 +7,9 @@ function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
   const nav = useNavigate();
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -35,7 +35,8 @@ function Register() {
       }
 
       const data = await res.json();
-      localStorage.setItem("user", JSON.stringify(data));
+      localStorage.setItem("user", JSON.stringify({ ...data, isGuest: false }));
+      localStorage.setItem("guest", "false");
       nav("/mainpageurl");
     } catch (err) {
       alert("Something went wrong. Please try again.");
@@ -43,6 +44,20 @@ function Register() {
       setLoading(false);
     }
   };
+
+  const handleGuest = () => {
+    const guestUser = {
+      id: 0,
+      email: "guest@example.com",
+      isAdmin: false,
+      isGuest: true,
+      token: "guest-token"
+    };
+    localStorage.setItem("user", JSON.stringify(guestUser));
+    localStorage.setItem("guest", "true");
+    nav("/mainpageurl");
+  };
+
   return (
     <div id="mainFormDiv">
       <h2>Registration</h2>
@@ -56,6 +71,7 @@ function Register() {
             required
           />
         </div>
+
         <div>
           <label>Password:</label><br />
           <input
@@ -65,6 +81,7 @@ function Register() {
             required
           />
         </div>
+
         <div>
           <label>Confirm Password:</label><br />
           <input
@@ -74,10 +91,25 @@ function Register() {
             required
           />
         </div>
-        <button type="submit" className={loading ? "loading" : ""} style={{ marginTop: "10px" }} disabled={loading}>
+
+        <button
+          type="submit"
+          className={loading ? "loading" : ""}
+          style={{ marginTop: "10px" }}
+          disabled={loading}
+        >
           {loading ? "Processing..." : "Register"}
         </button>
+
+        <button
+          type="button"
+          onClick={handleGuest}
+          className="guest-btn"
+        >
+          Enter without an account
+        </button>
       </form>
+
       <p id="loginLinkP">
         Already have an account? <Link to="/login">Login</Link>
       </p>

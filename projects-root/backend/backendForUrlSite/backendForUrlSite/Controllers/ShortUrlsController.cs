@@ -17,7 +17,6 @@ public class ShortUrlsController : ControllerBase
     public ShortUrlsController(AppDbContext context, IConfiguration config)
     {
         _context = context;
-        // Підтягуємо BaseUrl з appsettings.json або ставимо fallback
         _baseUrl = config["BaseUrl"] ?? $"{Request.Scheme}://{Request.Host}";
     }
 
@@ -25,13 +24,13 @@ public class ShortUrlsController : ControllerBase
     private bool IsAdmin() => bool.Parse(User.FindFirstValue("IsAdmin")!);
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ShortUrlDto>>> GetUrls()
+    [AllowAnonymous]
+    public async Task<ActionResult<IEnumerable<ShortUrlDto>>> GetUrls([FromQuery] bool isGuest = false)
     {
-        var userId = GetCurrentUserId();
         var query = _context.ShortUrls.Include(u => u.CreatedByUser).AsQueryable();
 
-        if (!IsAdmin())
-            query = query.Where(u => u.CreatedByUserId == userId);
+        if (!isGuest && !IsAdmin())
+            query = query.Where(u => u.CreatedByUserId == GetCurrentUserId());
 
         var urls = await query.ToListAsync();
 
