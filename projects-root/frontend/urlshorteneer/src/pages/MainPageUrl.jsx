@@ -3,16 +3,16 @@ import { Link } from "react-router-dom";
 import "./MainPages.css";
 
 function MainPageUrl() {
-  const [urls, setUrls] = useState([]);
-  const [newUrl, setNewUrl] = useState("");
-  const [error, setError] = useState("");
-  const [selectedUrl, setSelectedUrl] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [fetching, setFetching] = useState(false);
+  const [urls, setUrls] = useState([]); // список скорочених URL
+  const [newUrl, setNewUrl] = useState(""); // новий URL для додавання
+  const [error, setError] = useState(""); // повідомлення про помилку
+  const [selectedUrl, setSelectedUrl] = useState(null); // для відображення модалки
+  const [loading, setLoading] = useState(false); // стан кнопки "Shorten"
+  const [fetching, setFetching] = useState(false); // стан завантаження таблиці
 
-  let isGuest;
+  let isGuest; // флаг гостя
 
-  // Функція для отримання токена (звичайного користувача або гостя)
+  // Отримуємо токен для запитів (гостьовий або користувацький)
   const getToken = async () => {
     if (isGuest) {
       try {
@@ -34,7 +34,7 @@ function MainPageUrl() {
     }
   };
 
-  // Завантаження URL з сервера
+  // Завантаження списку URL з сервера
   const fetchUrls = async () => {
     setFetching(true);
     setError("");
@@ -75,7 +75,7 @@ function MainPageUrl() {
   };
 
   useEffect(() => {
-    fetchUrls();
+    fetchUrls(); // завантажуємо URL при завантаженні сторінки
   }, []);
 
   // Додавання нового URL
@@ -90,7 +90,7 @@ function MainPageUrl() {
     if (!token) return;
 
     try {
-      new URL(newUrl.trim());
+      new URL(newUrl.trim()); // перевірка на валідний URL
     } catch {
       setError("Невірний формат URL");
       return;
@@ -153,7 +153,7 @@ function MainPageUrl() {
       });
 
       if (res.ok) {
-        setUrls(urls.filter((u) => u.id !== id));
+        setUrls(urls.filter((u) => u.id !== id)); // оновлюємо список після видалення
         if (selectedUrl?.id === id) setSelectedUrl(null);
       } else {
         const err = await res.text();
@@ -166,7 +166,7 @@ function MainPageUrl() {
   };
 
   const sortedUrls = [...urls].sort(
-    (a, b) => new Date(b.createdDate) - new Date(a.createdDate)
+    (a, b) => new Date(b.createdDate) - new Date(a.createdDate) // сортування за датою створення
   );
 
   return (

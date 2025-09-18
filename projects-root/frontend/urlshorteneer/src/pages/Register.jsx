@@ -3,10 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Register.css";
 
 function Register() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState(""); // email користувача
+  const [password, setPassword] = useState(""); // пароль
+  const [confirmPassword, setConfirmPassword] = useState(""); // підтвердження пароля
+  const [loading, setLoading] = useState(false); // стан кнопки "Register"
 
   const nav = useNavigate();
 
@@ -21,6 +21,7 @@ function Register() {
     setLoading(true);
 
     try {
+      // Відправка POST запиту на сервер для реєстрації
       const res = await fetch("http://localhost:5158/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -35,9 +36,10 @@ function Register() {
       }
 
       const data = await res.json();
+      // Зберігаємо користувача у localStorage
       localStorage.setItem("user", JSON.stringify({ ...data, isGuest: false }));
       localStorage.setItem("guest", "false");
-      nav("/mainpageurl");
+      nav("/mainpageurl"); // перенаправлення на головну
     } catch (err) {
       alert("Something went wrong. Please try again.");
       console.error(err);
@@ -46,6 +48,7 @@ function Register() {
   };
 
   const handleGuest = () => {
+    // Створюємо тимчасового гостя
     const guestUser = {
       id: 0,
       email: "guest@example.com",

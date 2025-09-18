@@ -8,7 +8,7 @@ using System.Security.Claims;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize]
+[Authorize] // Всі ендпоінти потребують авторизацію, крім позначених AllowAnonymous
 public class ShortUrlsController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -18,6 +18,7 @@ public class ShortUrlsController : ControllerBase
     {
         _context = context;
         _baseUrl = config["BaseUrl"] ?? $"{Request.Scheme}://{Request.Host}";
+        // Базовий URL для генерації скорочених посилань
     }
 
     private int GetCurrentUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -27,13 +28,16 @@ public class ShortUrlsController : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<IEnumerable<ShortUrlDto>>> GetUrls([FromQuery] bool isGuest = false)
     {
+        // Отримуємо всі URL-адреси, включаючи інформацію про користувача
         var query = _context.ShortUrls.Include(u => u.CreatedByUser).AsQueryable();
 
+        // Якщо не гість і не адмін, показуємо лише свої посилання
         if (!isGuest && !IsAdmin())
             query = query.Where(u => u.CreatedByUserId == GetCurrentUserId());
 
         var urls = await query.ToListAsync();
 
+        // Формуємо DTO для фронтенду
         return urls.Select(u => new ShortUrlDto
         {
             Id = u.Id,
@@ -50,6 +54,7 @@ public class ShortUrlsController : ControllerBase
         var userId = GetCurrentUserId();
         var user = await _context.Users.FindAsync(userId);
 
+        // Генеруємо унікальний код для скороченої URL
         var shortCode = await GenerateUniqueShortCode();
 
         var url = new ShortUrl
@@ -61,7 +66,7 @@ public class ShortUrlsController : ControllerBase
         };
 
         _context.ShortUrls.Add(url);
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(); // Зберігаємо нову URL в БД
 
         return new ShortUrlDto
         {
@@ -80,7 +85,7 @@ public class ShortUrlsController : ControllerBase
         var url = await _context.ShortUrls.FindAsync(id);
 
         if (url == null) return NotFound();
-        if (!IsAdmin() && url.CreatedByUserId != userId) return Forbid();
+        if (!IsAdmin() && url.CreatedByUserId != userId) return Forbid(); // тільки власник або адмін може видаляти
 
         _context.ShortUrls.Remove(url);
         await _context.SaveChangesAsync();
@@ -92,12 +97,14 @@ public class ShortUrlsController : ControllerBase
     [HttpGet("/r/{shortCode}")]
     public async Task<IActionResult> RedirectToOriginal(string shortCode)
     {
+        // Редірект з короткої URL на оригінальну
         var url = await _context.ShortUrls.FirstOrDefaultAsync(u => u.ShortCode == shortCode);
         if (url == null) return NotFound();
 
         return Redirect(url.OriginalUrl);
     }
 
+    // ---------------- Генерація унікального коду ----------------
     private async Task<string> GenerateUniqueShortCode(int length = 5)
     {
         const string chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -109,7 +116,7 @@ public class ShortUrlsController : ControllerBase
             code = new string(Enumerable.Range(0, length)
                 .Select(_ => chars[rng.Next(chars.Length)]).ToArray());
         }
-        while (await _context.ShortUrls.AnyAsync(u => u.ShortCode == code));
+        while (await _context.ShortUrls.AnyAsync(u => u.ShortCode == code)); // перевіряємо на унікальність
 
         return code;
     }

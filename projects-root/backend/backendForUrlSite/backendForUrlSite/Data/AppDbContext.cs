@@ -15,23 +15,23 @@ namespace backendForUrlSite.Data
         {
             base.OnModelCreating(builder);
 
-            // ShortUrl
+            // ---------------- Конфігурація ShortUrl ----------------
             builder.Entity<ShortUrl>(entity =>
             {
-                entity.HasIndex(u => u.ShortCode).IsUnique(); // залишаємо унікальність
-                entity.HasIndex(u => u.OriginalUrl).IsUnique(false); // Дозволяємо дублікати
+                entity.HasIndex(u => u.ShortCode).IsUnique(); // Код повинен бути унікальним
+                entity.HasIndex(u => u.OriginalUrl).IsUnique(false); // Оригінальні URL не обов'язково унікальні
 
-                entity.HasOne(u => u.CreatedByUser)
+                entity.HasOne(u => u.CreatedByUser) // Встановлюємо зв'язок із користувачем
                       .WithMany(user => user.ShortUrls)
                       .HasForeignKey(u => u.CreatedByUserId)
-                      .OnDelete(DeleteBehavior.Cascade);
+                      .OnDelete(DeleteBehavior.Cascade); // Видаляємо всі URL при видаленні користувача
             });
 
-            // AppUser
+            // ---------------- Конфігурація AppUser ----------------
             builder.Entity<AppUser>(entity =>
             {
-                entity.HasIndex(u => u.Email).IsUnique();
-                entity.Property(u => u.IsAdmin).HasDefaultValue(false);
+                entity.HasIndex(u => u.Email).IsUnique(); // Email повинен бути унікальним
+                entity.Property(u => u.IsAdmin).HasDefaultValue(false); // За замовчуванням користувач не адмін
             });
         }
     }

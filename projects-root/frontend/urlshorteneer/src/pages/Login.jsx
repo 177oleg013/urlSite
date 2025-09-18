@@ -3,17 +3,18 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState(""); // для введення email
+  const [password, setPassword] = useState(""); // для введення пароля
+  const [loading, setLoading] = useState(false); // стан завантаження кнопки
 
-  const nav = useNavigate();
+  const nav = useNavigate(); // хук для навігації після логіну
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
+      // Відправляємо POST запит на сервер для логіну
       const res = await fetch("http://localhost:5158/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -27,9 +28,10 @@ function Login() {
       }
 
       const data = await res.json();
+      // Зберігаємо дані користувача у localStorage
       localStorage.setItem("user", JSON.stringify({ ...data, isGuest: false }));
-      localStorage.setItem("guest", "false");
-      nav("/mainpageurl");
+      localStorage.setItem("guest", "false"); // флаг, що це не гість
+      nav("/mainpageurl"); // переходимо на головну сторінку
     } catch (err) {
       alert("Something went wrong. Please try again.");
       console.error(err);
@@ -38,12 +40,13 @@ function Login() {
   };
 
   const handleGuest = () => {
+    // Створюємо тимчасового гостя без логіну
     const guestUser = {
       id: 0,
       email: "guest@example.com",
       isAdmin: false,
       isGuest: true,
-      token: "guest-token"
+      token: "guest-token" // для локального використання
     };
     localStorage.setItem("user", JSON.stringify(guestUser));
     localStorage.setItem("guest", "true");
