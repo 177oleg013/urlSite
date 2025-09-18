@@ -104,8 +104,7 @@ namespace backendForUrlSite.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
-                    b.HasIndex("OriginalUrl")
-                        .IsUnique();
+                    b.HasIndex("OriginalUrl");
 
                     b.HasIndex("ShortCode")
                         .IsUnique();

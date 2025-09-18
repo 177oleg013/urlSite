@@ -18,8 +18,8 @@ namespace backendForUrlSite.Data
             // ShortUrl
             builder.Entity<ShortUrl>(entity =>
             {
-                entity.HasIndex(u => u.ShortCode).IsUnique();
-                entity.HasIndex(u => u.OriginalUrl).IsUnique();
+                entity.HasIndex(u => u.ShortCode).IsUnique(); // залишаємо унікальність
+                entity.HasIndex(u => u.OriginalUrl).IsUnique(false); // Дозволяємо дублікати
 
                 entity.HasOne(u => u.CreatedByUser)
                       .WithMany(user => user.ShortUrls)
