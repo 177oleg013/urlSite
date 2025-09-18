@@ -7,6 +7,8 @@ function MainPageUrl() {
   const [newUrl, setNewUrl] = useState("");
   const [error, setError] = useState("");
   const [selectedUrl, setSelectedUrl] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(false);
 
   const user = JSON.parse(localStorage.getItem("user"));
   const token = user?.token;
@@ -14,7 +16,7 @@ function MainPageUrl() {
   // Завантаження URL з сервера
   const fetchUrls = async () => {
     if (!token) return;
-
+    setFetching(true);
     try {
       const res = await fetch("http://localhost:5158/api/ShortUrls", {
         headers: {
@@ -37,6 +39,8 @@ function MainPageUrl() {
     } catch (err) {
       console.error(err);
       setError("Не вдалося завантажити посилання");
+    } finally {
+      setFetching(false);
     }
   };
 
@@ -47,6 +51,17 @@ function MainPageUrl() {
   // Додавання нового URL
   const handleAdd = async () => {
     if (!newUrl.trim() || !token) return;
+
+    // Перевірка валідності URL
+    try {
+      new URL(newUrl.trim());
+    } catch {
+      setError("Невірний формат URL");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
 
     try {
       const res = await fetch("http://localhost:5158/api/ShortUrls", {
@@ -75,10 +90,11 @@ function MainPageUrl() {
       }]);
 
       setNewUrl("");
-      setError("");
     } catch (err) {
-      setError("Помилка з'єднання з сервером");
       console.error(err);
+      setError("Помилка з'єднання з сервером");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -124,43 +140,53 @@ function MainPageUrl() {
             value={newUrl}
             onChange={(e) => setNewUrl(e.target.value)}
           />
-          <button onClick={handleAdd}>Shorten</button>
+          <button
+            onClick={handleAdd}
+            className={loading ? "loading" : ""}
+            disabled={loading}
+          >
+            {loading ? "Processing..." : "Shorten"}
+          </button>
         </div>
         {error && <p className="error-text">{error}</p>}
       </section>
 
       <section>
         <h2 className="table-title">Short URLs</h2>
-        <table id="urlsTable">
-          <thead>
-            <tr>
-              <th>Original URL</th>
-              <th>Short URL</th>
-              <th>Created By</th>
-              <th>Created Date</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {urls.map((u) => (
-              <tr key={u.id}>
-                <td>{u.original}</td>
-                <td className="short-url">{u.short}</td>
-                <td>{u.createdBy}</td>
-                <td>{u.createdDate}</td>
-                <td>
-                  <button onClick={() => setSelectedUrl(u)} className="view-btn">View</button>
-                  <button onClick={() => handleDelete(u.id)} className="delete-btn">Delete</button>
-                </td>
+        {fetching ? (
+          <p>Loading...</p>
+        ) : (
+          <table id="urlsTable">
+            <thead>
+              <tr>
+                <th>Original URL</th>
+                <th>Short URL</th>
+                <th>Created By</th>
+                <th>Created Date</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {urls.map((u) => (
+                <tr key={u.id}>
+                  <td>{u.original}</td>
+                  <td className="short-url">{u.short}</td>
+                  <td>{u.createdBy}</td>
+                  <td>{u.createdDate}</td>
+                  <td>
+                    <button onClick={() => setSelectedUrl(u)} className="view-btn">View</button>
+                    <button onClick={() => handleDelete(u.id)} className="delete-btn">Delete</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </section>
 
       {selectedUrl && (
-        <div className="modalOverlay">
-          <div className="modalBox">
+        <div className="modalOverlay" onClick={() => setSelectedUrl(null)}>
+          <div className="modalBox" onClick={(e) => e.stopPropagation()}>
             <h3>URL Info</h3>
             <p><b>Original:</b> {selectedUrl.original}</p>
             <p><b>Short:</b> {selectedUrl.short}</p>
