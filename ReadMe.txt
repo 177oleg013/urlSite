@@ -1,4 +1,4 @@
-For launch and working ---------------------------------------------------------------------------------------------------------------------
+For launch and working ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 - Open cmd in testtastURLShorteneer\projects-root\backend\backendForUrlSite\backendForUrlSite and type "dotnet run"
 
@@ -8,7 +8,23 @@ For launch and working ---------------------------------------------------------
 
 - Done
 
---------------------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+A few users and some of their requests have already been added to the database for testing. To avoid opening the database to look for them, here are the emails and passwords for some of them:
+
+admin@gmail.com <- this is the administrator, added manually via SQL
+ - 123 
+
+a@gmail.com
+ - 123
+
+example@gmail.com
+ - 123
+
+olegtest@gmail.com
+ - 123
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 During the given time frame, almost everything requested in the assignment was implemented on the site. Unfortunately, there wasn’t enough time to fully complete the functionality for anonymous users. I can only say that it was an extremely interesting experience, for which I am grateful to your company, as it provided me with such an engaging task.
 
@@ -19,3 +35,5 @@ I tried to set up a cloud database, but due to my lack of experience with such s
 I would be very happy to have the opportunity for an interview, and if I pass it, I will dedicate the same amount of time and effort to solving tasks within the company, rather than just for myself. Once again, thank you, and I look forward to your response.
 
 Oleg Kurinsky
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

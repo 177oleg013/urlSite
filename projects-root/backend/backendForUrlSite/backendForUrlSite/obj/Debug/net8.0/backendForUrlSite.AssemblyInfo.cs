@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("backendForUrlSite")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e71caf7123c32e62c5595afd772c5c8c97df4bc7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8cb8334fc8fb163d42cfee4ea55321c069b59777")]
 [assembly: System.Reflection.AssemblyProductAttribute("backendForUrlSite")]
 [assembly: System.Reflection.AssemblyTitleAttribute("backendForUrlSite")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
